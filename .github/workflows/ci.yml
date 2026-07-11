@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Run daily at 9:00 AM China time (1:00 UTC)
+    - cron: '0 1 * * *'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install flake8
+
+      - name: Lint with flake8
+        run: |
+          flake8 src/ --max-line-length=100 --count --statistics
+
+      - name: Run security scan
+        run: |
+          pip install bandit
+          bandit -r src/ -ll -q
+
+      - name: Test with pytest & coverage
+        run: |
+          pip install pytest pytest-cov
+          pytest tests/ --cov=src --cov-report=term-missing --cov-fail-under=95
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check dependency safety
+        run: |
+          pip install safety
+          safety check -r requirements.txt --full-report || true
