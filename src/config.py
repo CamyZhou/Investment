@@ -7,7 +7,7 @@ from typing import List
 @dataclass
 class AppConfig:
     """Application configuration."""
-    
+
     # Fund categories to scan
     fund_types: List[str] = field(
         default_factory=lambda: [
@@ -16,17 +16,28 @@ class AppConfig:
             "指数型",      # Index funds
         ]
     )
-    
+
     # Top N results to return
     top_n: int = 10
-    
-    # AKShare fund API endpoint name
-    fund_performance_api: str = "fund_etf_hist_em"
-    
+
+    # Sort column - sort by 1-week return
+    sort_column: str = "近1周"
+
+    # Period display columns in order
+    period_columns: List[str] = field(
+        default_factory=lambda: [
+            "近1周",
+            "近1月",
+            "近3月",
+            "近6月",
+            "近1年",
+        ]
+    )
+
     # App metadata
-    title: str = "China Fund Top10"
-    description: str = "Top 10 best-performing Chinese funds over the past year"
-    version: str = "1.0.0"
+    title: str = "China Fund Top10 Weekly"
+    description: str = "Top 10 best-performing Chinese funds over the past week"
+    version: str = "2.0.0"
 
 
 # Global singleton
